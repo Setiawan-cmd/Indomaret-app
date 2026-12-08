@@ -1,0 +1,8 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}POS Indomaret{% endblock %}</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<header class="top"><div><strong>INDOMARET POS</strong> · {{ toko.nama_cabang }}</div>
+{% if user %}<div>{{ user.nama }} · {{ user.role|capitalize }}{% if user.noKasa %} · Kasa {{ user.noKasa }}{% endif %}
+<form method="post" action="{{ url_for('logout') }}" class="inline">{{ csrf_input() }}<button class="btn sm">Keluar</button></form></div>{% endif %}</header>
+{% if langkah %}<ol class="steps">{% for n,l in [(1,'Scan'),(2,'Total'),(3,'Bayar'),(4,'Struk')] %}<li class="{{ 'on' if n==langkah else 'done' if n<langkah }}">{{ n }}. {{ l }}</li>{% endfor %}</ol>{% endif %}
+<main>{% for ic,txt in get_flashed_messages() %}<div class="msg {{ 'err' if ic=='✖' else 'warn' if ic=='!' }}">{{ ic }} {{ txt }}</div>{% endfor %}
+{% block body %}{% endblock %}</main></body></html>

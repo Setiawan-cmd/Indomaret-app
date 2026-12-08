@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Struk {{ t.noTransaksi }}{% endblock %}
+{% block body %}<h1 class="noprint">{{ '✓ Pembayaran berhasil' }}{% if b and b.kembalian is not none %} · Kembalian {{ b.kembalian|rp }}{% endif %}</h1>
+<pre class="struk">{{ teks }}</pre>
+<p class="noprint" style="text-align:center"><button class="btn" onclick="window.print()">Cetak ulang</button>
+{% if user.role=='kasir' %}<form method="post" action="{{ url_for('transaksi_baru') }}" style="display:inline">{{ csrf_input() }}<button class="btn pri">Transaksi baru</button></form>
+{% else %}<a class="btn pri" href="{{ url_for('admin', tab='laporan') }}">← Laporan</a>{% endif %}</p>{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% block title %}Admin Toko{% endblock %}
+{% block body %}<h1>Admin Toko</h1>
+<div class="tabs">{% for k,l in [('produk','Produk'),('stok','Stok'),('promo','Promo'),('member','Member'),('laporan','Laporan')] %}<a class="{{ 'on' if tab==k }}" href="{{ url_for('admin', tab=k) }}">{{ l }}</a>{% endfor %}</div>
+<div class="box" style="border-color:var(--ink)">
+{% if tab=='produk' %}
+<form method="post" action="{{ url_for('admin_simpan', ent='produk') }}" class="row">{{ csrf_input() }}
+<div><label>Kode barcode</label><input name="kode_barcode" required value="{{ edit.kode_barcode if edit }}" {{ 'readonly' if edit }}></div>
+<div><label>Nama produk</label><input name="nama_produk" required value="{{ edit.nama_produk if edit }}"></div>
+<div><label>Harga</label><input type="number" name="harga" min="0" required value="{{ edit.harga if edit }}"></div>
+<div><label>Stok</label><input type="number" name="stok" min="0" required value="{{ edit.stok if edit else 0 }}"></div>
+<div><label>Kategori</label><input name="kategori" value="{{ edit.kategori if edit }}"></div><button class="btn pri">{{ 'Simpan perubahan' if edit else 'Tambah produk' }}</button></form>
+<table style="margin-top:14px"><tr><th>Barcode</th><th>Produk</th><th>Kategori</th><th class="r">Harga</th><th class="r">Stok</th><th></th></tr>
+{% for p in rows %}<tr><td>{{ p.kode_barcode }}</td><td>{{ p.nama_produk }}</td><td>{{ p.kategori }}</td><td class="r">{{ p.harga|rp }}</td><td class="r">{{ p.stok }}</td>
+<td class="row"><a class="btn sm" href="?tab=produk&edit={{ p.kode_barcode }}">Ubah</a><form method="post" action="{{ url_for('admin_hapus', ent='produk', key=p.kode_barcode) }}">{{ csrf_input() }}<button class="btn sm">Hapus</button></form></td></tr>{% endfor %}</table>
+{% elif tab=='stok' %}<table><tr><th>Produk</th><th>Kategori</th><th class="r">Stok</th><th>Status</th><th></th></tr>
+{% for p in rows %}<tr><td>{{ p.nama_produk }}</td><td>{{ p.kategori }}</td><td class="r">{{ p.stok }}</td>
+<td>{% if p.stok==0 %}<span class="tag hab">HABIS</span>{% elif p.stok<=menipis %}<span class="tag">⚠ MENIPIS</span>{% else %}Aman{% endif %}</td><td><a class="btn sm" href="?tab=produk&edit={{ p.kode_barcode }}">Ubah stok</a></td></tr>{% endfor %}</table>
+{% elif tab=='promo' %}
+<form method="post" action="{{ url_for('admin_simpan', ent='promo') }}" class="row">{{ csrf_input() }}<input type="hidden" name="id" value="{{ edit.id if edit }}">
+<div><label>Nama promo</label><input name="nama_promo" required value="{{ edit.nama_promo if edit }}"></div>
+<div><label>Jenis</label><select name="jenis"><option value="persen" {{ 'selected' if edit and edit.jenis=='persen' }}>Persen</option><option value="nominal" {{ 'selected' if edit and edit.jenis=='nominal' }}>Nominal</option></select></div>
+<div><label>Nilai</label><input type="number" name="nilai" min="1" required value="{{ edit.nilai if edit }}"></div>
+<div><label>Mulai</label><input type="date" name="periode_mulai" required value="{{ edit.periode_mulai if edit else today }}"></div>
+<div><label>Selesai</label><input type="date" name="periode_selesai" required value="{{ edit.periode_selesai if edit else today }}"></div>
+<div><label><input type="checkbox" name="khusus_member" value="1" {{ 'checked' if edit and edit.khusus_member }}> Khusus member</label></div><button class="btn pri">{{ 'Simpan perubahan' if edit else 'Tambah promo' }}</button></form>
+<table style="margin-top:14px"><tr><th>Promo</th><th>Jenis</th><th class="r">Nilai</th><th>Periode</th><th>Member</th><th></th></tr>
+{% for p in rows %}<tr><td>{{ p.nama_promo }}</td><td>{{ p.jenis }}</td><td class="r">{{ p.nilai }}{{ '%' if p.jenis=='persen' }}</td><td>{{ p.periode_mulai }} s.d. {{ p.periode_selesai }}</td><td>{{ 'Ya' if p.khusus_member else 'Semua' }}</td>
+<td class="row"><a class="btn sm" href="?tab=promo&edit={{ p.id }}">Ubah</a><form method="post" action="{{ url_for('admin_hapus', ent='promo', key=p.id) }}">{{ csrf_input() }}<button class="btn sm">Hapus</button></form></td></tr>{% endfor %}</table>
+{% elif tab=='member' %}
+<form method="post" action="{{ url_for('admin_simpan', ent='member') }}" class="row">{{ csrf_input() }}
+<div><label>No. member</label><input name="no_member" required value="{{ edit.no_member if edit }}" {{ 'readonly' if edit }}></div>
+<div><label>Nama</label><input name="nama" required value="{{ edit.nama if edit }}"></div>
+<div><label>Poin</label><input type="number" name="poin" min="0" value="{{ edit.poin if edit else 0 }}"></div><button class="btn pri">{{ 'Simpan perubahan' if edit else 'Tambah member' }}</button></form>
+<table style="margin-top:14px"><tr><th>No. member</th><th>Nama</th><th class="r">Poin</th><th></th></tr>
+{% for p in rows %}<tr><td>{{ p.no_member }}</td><td>{{ p.nama }}</td><td class="r">{{ p.poin }}</td>
+<td class="row"><a class="btn sm" href="?tab=member&edit={{ p.no_member }}">Ubah</a><form method="post" action="{{ url_for('admin_hapus', ent='member', key=p.no_member) }}">{{ csrf_input() }}<button class="btn sm">Hapus</button></form></td></tr>{% endfor %}</table>
+{% else %}
+<form class="row" method="get"><input type="hidden" name="tab" value="laporan"><div><label>Dari</label><input type="date" name="dari" value="{{ dari }}"></div><div><label>Sampai</label><input type="date" name="sampai" value="{{ sampai }}"></div><button class="btn">Tampilkan</button></form>
+<table style="margin-top:14px"><tr><th>No. transaksi</th><th>Waktu</th><th>Kasir</th><th>Metode</th><th class="r">Belanja</th><th class="r">Diskon</th><th class="r">Bayar</th></tr>
+{% for t in rows %}<tr><td><a href="{{ url_for('struk', no=t.no_transaksi) }}">{{ t.no_transaksi }}</a></td><td>{{ t.waktu.replace('T',' ') }}</td><td>{{ t.kasir }}</td><td>{{ t.metode }}</td><td class="r">{{ t.total_belanja|rp }}</td><td class="r">{{ t.total_diskon|rp }}</td><td class="r">{{ t.total_bayar|rp }}</td></tr>
+{% else %}<tr><td colspan="7" style="color:var(--mid)">Tidak ada transaksi pada periode ini.</td></tr>{% endfor %}
+<tr><th colspan="4">Total ({{ rows|length }} transaksi)</th><th class="r">{{ tot.total_belanja|rp }}</th><th class="r">{{ tot.total_diskon|rp }}</th><th class="r">{{ tot.total_bayar|rp }}</th></tr></table>{% endif %}
+</div>{% endblock %}

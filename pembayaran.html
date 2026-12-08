@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Pembayaran {{ t.noTransaksi }}{% endblock %}
+{% block body %}<h1>Pembayaran · {{ t.noTransaksi }}</h1>
+<div class="grid"><div class="box">
+<div class="tabs"><a class="{{ 'on' if metode=='tunai' }}" href="?metode=tunai">Tunai</a><a class="{{ 'on' if metode=='nontunai' }}" href="?metode=nontunai">Nontunai</a></div>
+<div style="border:1px solid var(--ink);padding:14px">
+{% if hasil %}<div class="stat">✖ DITOLAK · {{ hasil.pesan }}</div>{% endif %}{% if galat %}<div class="stat">✖ {{ galat }}</div>{% endif %}
+{% if metode=='tunai' %}<form method="post">{{ csrf_input() }}<input type="hidden" name="metode" value="tunai">
+<label>Uang diterima (Rp)</label><input name="uang_diterima" type="number" min="0" autofocus required value="{{ request.form.uang_diterima }}">
+<p class="noprint">Uang pas: <button class="btn sm" formnovalidate name="cepat" value="{{ t.totalBayar }}">{{ t.totalBayar|rp }}</button>
+{% for n in (50000,100000) if n >= t.totalBayar %}<button class="btn sm" formnovalidate name="cepat" value="{{ n }}">{{ n|rp }}</button> {% endfor %}</p>
+<button class="btn pri">Proses Pembayaran</button></form>
+{% else %}<form method="post">{{ csrf_input() }}<input type="hidden" name="metode" value="nontunai">
+<label>Jenis</label><select name="jenis"><option>QRIS</option><option>Debit</option></select>
+<label>Kode referensi otorisasi (6-20 huruf/angka)</label><input name="ref" required value="{{ request.form.ref }}" placeholder="TOLAK123 = simulasi ditolak">
+<p>{% if hasil %}<button class="btn pri">Ulangi</button>{% else %}<button class="btn pri">Proses Pembayaran</button>{% endif %}</p></form>{% endif %}
+</div></div>
+<div class="box"><h2>Ringkasan</h2><table>{% for i in items %}<tr><td>{{ i.jumlah }}× {{ i.namaProduk }}</td><td class="r">{{ i.subtotal|rp }}</td></tr>{% endfor %}
+<tr><td>Subtotal</td><td class="r">{{ t.totalBelanja|rp }}</td></tr><tr><td>Diskon</td><td class="r">−{{ t.totalDiskon|rp }}</td></tr></table>
+<div class="total">{{ t.totalBayar|rp }}</div><p><a class="btn" href="{{ url_for('transaksi') }}">← Kembali</a></p></div></div>{% endblock %}

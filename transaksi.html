@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Transaksi {{ t.noTransaksi }}{% endblock %}
+{% block body %}<h1>Transaksi {{ t.noTransaksi }}</h1>
+<div class="grid"><div>
+<div class="box"><form method="post" action="{{ url_for('scan') }}" class="row">{{ csrf_input() }}
+<div style="flex:1"><label>Scan barcode (Enter)</label><input name="kode" autofocus autocomplete="off" style="width:100%" placeholder="8990000000011"></div>
+<button class="btn pri">Tambah</button><a class="btn" href="{{ url_for('transaksi', manual=1) }}">Kode manual</a></form>
+{% if manual %}<form method="post" action="{{ url_for('scan') }}" class="row" style="margin-top:10px">{{ csrf_input() }}<input type="hidden" name="manual" value="1">
+<div style="flex:1"><label>Kode manual (UC04, dipakai bila barcode tidak terbaca)</label><input name="kode" style="width:100%"></div><button class="btn">Cari</button></form>{% endif %}</div>
+<div class="box"><table><tr><th>Barang</th><th class="r">Harga</th><th>Jml</th><th class="r">Subtotal</th><th></th></tr>
+{% for i in items %}<tr><td>{{ i.namaProduk }}{% if i.jumlah >= i.stok %} <span class="tag">stok tersisa {{ i.stok }}</span>{% endif %}</td><td class="r">{{ i.hargaSatuan|rp }}</td>
+<td><form method="post" action="{{ url_for('ubah_item', kode=i.kodeBarcode) }}" class="row" style="gap:4px">{{ csrf_input() }}<input type="number" name="jumlah" value="{{ i.jumlah }}" min="0"><button class="btn sm">Ubah</button></form></td>
+<td class="r">{{ i.subtotal|rp }}</td><td><form method="post" action="{{ url_for('hapus_item', kode=i.kodeBarcode) }}">{{ csrf_input() }}<button class="btn sm" aria-label="Hapus">✕</button></form></td></tr>
+{% else %}<tr><td colspan="5" style="color:var(--mid)">Belum ada barang. Scan barcode untuk memulai.</td></tr>{% endfor %}</table></div></div>
+<div><div class="box"><h2>Member (opsional)</h2>
+{% if member %}<p><strong>{{ member.nama }}</strong><br>{{ member.noMember }} · {{ member.poin }} poin</p>
+<form method="post" action="{{ url_for('member') }}">{{ csrf_input() }}<input type="hidden" name="aksi" value="lepas"><button class="btn sm">Lepas member</button></form>
+{% else %}<form method="post" action="{{ url_for('member') }}" class="row">{{ csrf_input() }}<input name="no_member" placeholder="M-0001" style="width:120px"><button class="btn">Cek</button></form>{% endif %}</div>
+<div class="box"><h2>Ringkasan</h2><table><tr><td>Subtotal</td><td class="r">{{ t.totalBelanja|rp }}</td></tr>
+<tr><td>Diskon{% if t.namaPromo %} ({{ t.namaPromo }}){% endif %}</td><td class="r">−{{ t.totalDiskon|rp }}</td></tr></table>
+<div class="total">{{ t.totalBayar|rp }}</div>
+<p style="margin-top:14px">{% if items %}<a class="btn pri" href="{{ url_for('pembayaran') }}">Bayar →</a>{% else %}<button class="btn pri" disabled>Bayar →</button>{% endif %}
+<form method="post" action="{{ url_for('batal') }}" style="display:inline">{{ csrf_input() }}<button class="btn cancel">Batal</button></form></p></div></div></div>{% endblock %}

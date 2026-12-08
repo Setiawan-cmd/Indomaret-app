@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Login · POS{% endblock %}
+{% block body %}<div class="box center"><h1>Login</h1>
+<form method="post">{{ csrf_input() }}<label>Username</label><input name="username" autofocus required style="width:100%">
+<label>Password</label><input name="password" type="password" required style="width:100%"><p><button class="btn pri" style="width:100%">Masuk</button></p></form>
+<small style="color:var(--mid)">UC01 · Kasir → Transaksi, Admin → Admin Toko</small></div>{% endblock %}

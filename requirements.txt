@@ -1,0 +1,3 @@
+Flask>=3.0
+# opsional, hanya untuk tests/ambil_screenshot.py:
+# playwright
